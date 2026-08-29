@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: pv-clean-cloud
+    runtime: static
+    staticPublishPath: .
+    autoDeploy: true
+
