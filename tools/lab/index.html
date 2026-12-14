@@ -1,0 +1,130 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>绿电智清 · 实验工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f5;color:#173c40;font:15px/1.7 "Microsoft YaHei",sans-serif}header{background:#103e40;color:white;padding:20px 5%}header strong{font-size:23px;letter-spacing:3px}small,p{color:#536c71}header span{color:#b4ddd3;margin-left:20px}main{max-width:1240px;margin:auto;padding:18px}nav,.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}button,.btn,input,select,textarea{font:inherit;border-radius:7px;border:1px solid #cddcda;padding:8px 13px;background:white;color:inherit}button,.btn{cursor:pointer;font-weight:bold}button:hover,.btn:hover{border-color:#008375}.on,button.primary{background:#00796c;color:white;border-color:transparent}article{background:white;border:1px solid #dce7e4;border-radius:14px;padding:22px;margin:16px 0;overflow:auto}h2,h3{margin:0 0 12px}h1{font-size:26px}label{display:block;font-size:14px}label input,label select,textarea{width:100%;display:block;margin:5px 0}input,select{max-width:100%}.grid,.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px;margin:15px 0}.pair{grid-template-columns:repeat(auto-fit,minmax(min(410px,100%),1fr))}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px}th,td{text-align:left;padding:10px;border-bottom:1px solid #e2ece9}th{background:#ecf5f2}canvas,img,video,svg{width:100%;display:block}figure{margin:0;min-width:0}img,video{max-height:460px;object-fit:contain;background:#eff5f4}.note{background:#e0f1ec;padding:12px;border-radius:8px;margin:14px 0;white-space:pre-wrap;overflow-wrap:anywhere}.warn{background:#fff0d4;color:#784500}footer{padding:20px 0;color:#536c71}[hidden]{display:none!important}@media print{nav,button,.btn,input[type=file],footer{display:none}article,figure{break-inside:avoid}body{background:white}}
+</style>
+<header><strong>绿电智清</strong><span>模块化光伏板无水清洁装置　 /　V1.0</span></header>
+<main><nav id="nav"></nav>
+<section><article><div class="row"><h2>对照实验</h2><button id="g0">A　固定刷头高度</button><button id="g1">B　可调刷头高度</button></div>
+<p>同一批次请保持污染物、板面、坡度和测试流程一致。每组至少独立重复 3 次。所有原始结果均须注明来源。</p>
+<form id="entry"><div class="grid" id="fields"></div>
+<label>条件与证据出处（仪器、称量记录、原始文件名或仿真方法）<textarea name="memo" required maxlength="1000"></textarea></label>
+<div class="row"><button class="primary" id="save">保存记录</button><button type="button" id="cancel">清空表单</button><b id="status"></b></div></form></article>
+<article><h3>实验台账</h3><p>仅保存在本浏览器当前地址。移动文件或清理浏览器前，请备份 JSON 和原始证据。</p>
+<div class="row"><button id="backup">备份全部 JSON</button><label class="btn">合并 JSON 备份<input hidden type="file" id="restore" accept=".json"></label></div>
+<div id="ledger"></div></article></section>
+<section hidden><article><h2>统计与图表</h2><div class="row"><select id="source"></select><select id="batch"></select><button id="csv">导出 CSV</button><button id="excel">导出 Excel</button></div>
+<p>逐次计算清洁率 = (前质量 − 后质量) / 前质量 × 100%，平均速度 = 距离 / 时间。保留负清洁率。表中为算术均值 ± 样本标准差（n−1），单次不计算标准差。</p></article><div id="analysis"></div></section>
+
+<section hidden><article><h2>双轮差速运动仿真</h2><div class="note warn">理论仿真 · 非实测。假定平面无打滑、轮速恒定，初始位姿为原点朝 +X。输入轮缘线速度，不从 PWM 推算。</div>
+<div class="row" id="presets"></div><form id="motion"><div class="grid"><label>左轮 m/s<input type="number" required step="any" value="0.1" min="-10" max="10"></label><label>右轮 m/s<input type="number" required step="any" value="0.15" min="-10" max="10"></label><label>轮间距 m<input type="number" required step="any" value="0.25" min="0.001" max="10"></label><label>时长 s<input type="number" required step="any" value="5" min="0.001" max="3600"></label></div><button class="primary">计算轨迹</button></form>
+<p>中心速度 v = (左速 + 右速) / 2，角速度 ω = (右速 − 左速) / 轮间距。航向角 θ = ωt，逆时针为正。轨迹采用等比例坐标。</p><div id="result"></div></article></section>
+<section hidden><article><small>2027 挑战杯　 /　科技发明制作 B 类 · 研究展示</small><h1>绿电智清 · 模块化光伏板无水清洁装置</h1><p>教学样机采用双轮差速底盘和独立柔性滚刷。研究问题是，在相同测试条件下，调节刷头高度对污染物去除率和运行时间有何影响？</p>
+<div class="pair"><div><h3>机械结构 · 俯视设计示意</h3><svg viewBox="0 0 480 305"><rect x="80" y="20" width="320" height="270" rx="20" fill="#e2f2ec" stroke="#188274"/><g fill="#153e46"><rect x="54" y="135" width="66" height="104" rx="10"/><rect x="360" y="135" width="66" height="104" rx="10"/><circle cx="240" cy="260" r="19"/></g><rect x="46" y="52" width="388" height="52" rx="24" fill="#087964"/><g text-anchor="middle" fill="white"><text x="240" y="84">柔性滚刷　↑ 前进</text><text x="87" y="195">左轮</text><text x="393" y="195">右轮</text></g><g text-anchor="middle" fill="#194650"><text x="240" y="42">左右边缘检测预留位</text><text x="240" y="153">刷头高度调节位</text><text x="240" y="194">主控与驱动模块</text><text x="171" y="266">支撑轮</text></g></svg></div>
+<div><h3>控制系统 · 功能原理图</h3><svg viewBox="0 0 480 305"><g stroke="#178372" stroke-width="2" fill="#edf7f3"><path d="M240 54V138H110V158M240 138H370V158M110 204V239M370 204V239"/><rect x="130" y="10" width="220" height="44" rx="9"/><rect x="130" y="80" width="220" height="44" rx="9"/><rect x="6" y="158" width="208" height="46" rx="9"/><rect x="266" y="158" width="208" height="46" rx="9"/><rect x="6" y="239" width="208" height="44" rx="9"/><rect x="266" y="239" width="208" height="44" rx="9"/></g><g text-anchor="middle" fill="#153b45"><text x="240" y="38">手机 · 本地 Wi-Fi</text><text x="240" y="108">ESP32-WROOM-32</text><text x="110" y="187">TB6612FNG · STBY 23</text><text x="370" y="187">MOSFET · GPIO 32</text><text x="110" y="267">左右行走电机</text><text x="370" y="267">独立滚刷电机</text></g></svg></div></div>
+<p>图源为 V1.0 设计方案，非实物测绘。电机独立低压供电，保留实体断电开关与机械挡边。</p></article>
+<article><h3>实物与运行影像</h3><p>选择本机原始素材，仅本次打开有效，不上传、不写入实验库。</p><div class="pair"><label>实物照片<input id="photo" type="file" accept="image/*"><img hidden alt="实物照片"></label><label>运行视频<input id="movie" type="file" accept="video/*"><video hidden controls></video></label></div></article>
+<article><h3>实验数据与研究结论</h3><select id="showBatch"></select></article><div id="findings"></div>
+<article><h3>运动仿真与局限</h3><p>差速模型只描述理想平面运动，未考虑玻璃表面打滑、坡度和滚刷反力。无测速反馈时不能验证实际转速。称量误差、残留水分和污染物分布也会影响组间比较。</p><button onclick="page(2)">查看理论轨迹与位移</button> <button onclick="print()">打印展示页</button></article></section>
+<footer>绿电智清　 /　教学样机实验工作台　 ·　离线版　 ·　无设备控制权限</footer></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), groups=['固定刷头高度','可调刷头高度'],sources=['人工实测录入','真实传感器测量','理论计算或仿真（非实测）'],key='GreenPV_Cleaner_V1.lab.1',fmt=x=>Number.isFinite(x)?x.toFixed(2):'—', esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+let rows=[],group=0,editing='',active=0;
+try{rows=JSON.parse(localStorage.getItem(key)||'[]')}catch{alert('本地存储不可用，请检查浏览器权限')}
+const spec=[['batch','批次 / 条件编号'],['id','实验编号（唯一）'],['day','测试日期','date'],['run','固件运行编号（选填）','text',1],['height','刷头高度 mm','number'],['rpm','目标转速 rpm（选填）','number',1],['pwm','滚刷 PWM 0–255（选填）','number',1],['time','实际或模拟时长 s','number'],['dist','行走距离 m','number'],['before','清洁前污染物 g','number'],['after','清洁后污染物 g','number']];
+const metrics=['height','rpm','pwm','time','dist','before','after'],origins=['time','dist','before','after'],form=$('entry');
+const options=a=>a.map((x,i)=>'<option value="'+i+'">'+esc(x)+'</option>').join('');
+$('fields').innerHTML=spec.map(([k,t,type='text',opt])=>'<label>'+t+'<input name="'+k+'" type="'+type+'" '+(opt?'':'required')+' maxlength="100" '+(type==='number'?'min="0" step="any"':'')+'>'+(origins.includes(k)?'<select required name="'+k+'Src"><option value="">请选择来源</option>'+options(sources)+'</select>':'')+'</label>').join('');
+function choose(i){group=i;[0,1].forEach(j=>$('g'+j).className=i===j?'on':'');$('save').textContent=(editing?'更新':'保存')+' '+groups[i]}
+function reset(){editing='';form.reset();choose(group);$('status').textContent=''}
+for(let j of [0,1])$('g'+j).onclick=()=>choose(j);
+$('cancel').onclick=reset;choose(0);
+function category(r){let a=origins.map(k=>r[k+'Src']);return a.includes('2')?2:new Set(a).size===1?+a[0]:3}
+const kinds=[...sources,'混合实测（人工与传感器）'];
+function calc(r){return {...r,rate:100*(r.before-r.after)/r.before,speed:r.dist/r.time}}
+function validate(r,all){
+if(![0,1].includes(r.group)||!['id','batch','memo','day'].every(k=>typeof r[k]==='string'&&r[k].trim())||typeof r.run!=='string'||!/^\d{4}-\d\d-\d\d$/.test(r.day)||new Date(r.day).toISOString().slice(0,10)!==r.day)throw Error('编号、日期或条件无效');
+if(!origins.every(k=>['0','1','2'].includes(r[k+'Src'])))throw Error('来源缺失');
+for(let k of metrics){if(['rpm','pwm'].includes(k)&&r[k]==='')continue;if(!Number.isFinite(r[k])||r[k]<0||k==='pwm'&&(!Number.isInteger(r[k])||r[k]>255))throw Error('请检查非负数值和 PWM 整数范围')}
+if(!r.before||!r.time||!Number.isFinite(calc(r).rate)||!Number.isFinite(calc(r).speed))throw Error('时间和前质量须大于零，结果须有限');
+if(all.some(x=>x.id===r.id))throw Error('实验编号重复 '+r.id);
+if(!r.group&&all.some(x=>!x.group&&x.batch===r.batch&&(category(x)===2)===(category(r)===2)&&x.height!==r.height))throw Error('固定组同批次高度须一致，请另建批次')
+}
+function commit(a){localStorage.setItem(key,JSON.stringify(a));rows=a;render()}
+form.onsubmit=e=>{e.preventDefault();try{
+let r=Object.fromEntries(new FormData(form));for(let k in r)r[k]=r[k].trim();for(let k of metrics)if(r[k]!=='')r[k]=Number(r[k]);r.group=group;
+let a=rows.filter(x=>x.id!==editing);validate(r,a);commit([...a,r]);reset();$('status').textContent='已保存 '+r.id+' · '+kinds[category(r)]}catch(e){alert(e.message)}};
+function download(name,data,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+$('backup').onclick=()=>download('GreenPV.json',JSON.stringify(rows,null,2),'application/json');
+$('restore').onchange=async e=>{try{let a=[...rows];for(let r of JSON.parse(await e.target.files[0].text())){validate(r,a);a.push(r)}commit(a)}catch(err){alert('未合并：'+err.message)}finally{e.target.value=''}};
+const header=['组别','记录类型',...spec.map(s=>s[1]),...origins.map(k=>spec.find(s=>s[0]===k)[1]+'来源'),'条件与证据','清洁率 %（计算）','平均速度 m/s（计算）'];
+function line(r){return [groups[r.group],kinds[category(r)],...spec.map(s=>r[s[0]]),...origins.map(k=>sources[r[k+'Src']]),r.memo,calc(r).rate,calc(r).speed]}
+function table(h,a,edit=false){return '<table><tr>'+(edit?'<th>操作</th>':'')+h.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr>'+a.map((r,i)=>'<tr>'+(edit?'<td><button data-edit="'+i+'">编辑</button> <button data-del="'+i+'">删除</button></td>':'')+r.map(x=>'<td>'+esc(typeof x==='number'&&!Number.isInteger(x)?String(+x.toPrecision(7)):x)+'</td>').join('')+'</tr>').join('')+'</table>'}
+$('ledger').onclick=e=>{let {edit,del}=e.target.dataset;if(edit!=null){let r=rows[edit];editing=r.id;choose(r.group);for(let k of ['memo',...spec.map(s=>s[0]),...origins.map(k=>k+'Src')])form.elements.namedItem(k).value=r[k];scrollTo(0,0)}if(del!=null&&confirm('确认删除 '+rows[del].id+'？')){commit(rows.filter((_,i)=>i!=del));reset()}};
+const filters=['正式实测（含混合来源）','人工实测录入','传感器实测','混合实测','理论 / 仿真 · 非正式'];
+$('source').innerHTML=options(filters);
+function subset(){return rows.filter(r=>[category(r)!==2,category(r)===0,category(r)===1,category(r)===3,category(r)===2][+$('source').value])}
+function render(){ $('ledger').innerHTML=rows.length?table(header,rows.map(line),true):'<p>暂无记录。未加载任何演示数据。</p>';let old=$('batch').value;
+$('batch').replaceChildren(...[...new Set(subset().map(r=>r.batch))].map(x=>new Option(x,x)));if(subset().some(r=>r.batch===old))$('batch').value=old;report()}
+$('source').onchange=render;$('batch').onchange=()=>report();
+function stat(a){let n=a.length,m=a.reduce((s,x)=>s+x,0)/n;return [m,n>1?Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(n-1)):null]}
+function selected(){return subset().filter(r=>r.batch===$('batch').value).map(calc)}
+const stats=['rate','time','speed','dist','before','after','height','rpm','pwm'],titles=['清洁率 %','时长 s','平均速度 m/s','距离 m','前质量 g','后质量 g','高度 mm','目标 rpm','PWM'];
+function summarize(a){return groups.map((g,i)=>{let b=a.filter(x=>x.group===i);return [g,b.length,...stats.map(k=>{let v=b.map(x=>x[k]).filter(Number.isFinite);return stat(v).map(fmt).join(' ± ')+(v.length<b.length?' (n='+v.length+')':'')})]})}
+
+const colors=['#225993','#008271'],summaryHead=['组别','次数',...titles];
+function plot(host,title,source,series,mode,xlabel){
+let f=document.createElement('figure'),c=document.createElement('canvas'),btn=document.createElement('button');c.width=1600;c.height=1050;let p=c.getContext('2d');p.scale(2,2);p.fillStyle='white';p.fillRect(0,0,800,525);
+function label(s,x,y,size=19,align='left',w=760){p.fillStyle='#193d42';p.textAlign=align;p.font=size+'px "Microsoft YaHei",sans-serif';p.fillText(s,x,y,w)}
+label(title,24,38,26);label(source,24,70,18);
+let points=series.flat(),xs=points.map(t=>t[0]),ys=points.map(t=>t[1]),lo=Math.min(0,...ys),hi=Math.max(0,...ys),l=Math.min(0,...xs),h=Math.max(0,...xs);
+if(hi===lo)hi++;if(h===l)h++;
+if(mode===2){let unit=Math.max((hi-lo)/300,(h-l)/620)*1.12,m=(lo+hi)/2,n=(h+l)/2;lo=m-unit*150;hi=m+unit*150;l=n-unit*310;h=n+unit*310}
+let X=x=>125+620*(x-l)/(h-l),Y=y=>410-300*(y-lo)/(hi-lo);
+for(let i=0;i<=4;i++){let y=410-i*75;p.fillStyle='#d9e4e2';p.fillRect(125,y,620,1);label(fmt(lo+i*(hi-lo)/4),113,y+6,17,'right',104);if(mode)label(fmt(l+i*(h-l)/4),125+i*155,439,17,'center',100)}
+p.fillStyle='#789698';p.fillRect(125,Y(0),620,1);if(mode===2)p.fillRect(X(0),110,1,300);
+series.forEach((a,j)=>{p.fillStyle=p.strokeStyle=colors[j];p.lineWidth=3;if(mode){p.beginPath();a.forEach(([x,y])=>p.lineTo(X(x),Y(y)));p.stroke()}
+a.forEach(([x,y],i)=>{p.fillStyle=colors[j];if(!mode){let u=275+j*320;p.fillRect(u-63,Y(0),126,Y(y)-Y(0));label(fmt(y),u,Y(y)+(y<0?22:-9),20,'center');label(groups[j],u,465,20,'center')}
+else if(mode===1||!i||i===a.length-1){p.beginPath();p.arc(X(x),Y(y),6,0,Math.PI*2);p.fill();if(mode===2)label(i?'终':'起',X(x),Y(y)-10,17,'center')}})
+if(mode===1){p.fillStyle=colors[j];p.fillRect(170+j*300,489,25,6);label(groups[j],205+j*300,499)}
+});if(mode)label(xlabel,425,470,19,'center');btn.textContent='下载 PNG';btn.onclick=()=>c.toBlob(b=>download(title.replace(/[\\/:*?"<>|]/g,'_')+'.png',b,'image/png'));f.append(c,btn);host.append(f)}
+function report(show=false){
+let a=show?rows.filter(r=>category(r)!==2&&r.batch===$('showBatch').value).map(calc):selected(),box=$(show?'findings':'analysis');
+if(!show)$('csv').disabled=$('excel').disabled=!a.length;
+if(!a.length){box.innerHTML='<article>没有符合条件的记录，暂不生成图表和结论。</article>';return}
+let b=groups.map((_,i)=>a.filter(r=>r.group===i)),info=(show?filters[0]:filters[$('source').value])+' · 批次 '+a[0].batch+' · A/B 次数 '+b.map(x=>x.length).join('/')+' · 计算值';
+let d=stat(b[1].map(r=>r.rate))[0]-stat(b[0].map(r=>r.rate))[0];
+let conclusion=b.some(x=>x.length<3)?'至少一组不足 3 次，仅展示描述统计。':'可调组减固定组的平均清洁率差为 '+fmt(d)+' 个百分点。仅描述本批次，不能由此推断因果或显著性。';
+box.innerHTML='<article><b>'+esc(info)+'</b><div class="note '+(!show&&$('source').value==='4'?'warn':'')+'">'+conclusion+'</div>'+table(summaryHead,summarize(a))+'<p>均值 ± 样本标准差。请核对组间工况。参数曲线按同组相同高度取均值，单点不作趋势推断。</p><div class="pair"></div></article>';
+let host=box.querySelector('.pair');for(let k of ['rate','time'])plot(host,k==='rate'?'平均清洁率（%）':'平均运行时间（s）',info,b.map(x=>x.length?[[0,stat(x.map(r=>r[k]))[0]]]:[]),0);
+plot(host,'刷头高度与清洁率（%）',info,b.map(x=>[...new Set(x.map(r=>r.height))].sort((a,b)=>a-b).map(h=>[h,stat(x.filter(r=>r.height===h).map(r=>r.rate))[0]])),1,'刷头高度（mm）')}
+function csv(name,a){download(name+'.csv','\ufeff'+a.map(r=>r.map(x=>'"'+String(typeof x==='string'&&/^\s*[=+@-]/.test(x)?"'"+x:x).replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8')}
+$('csv').onclick=()=>csv(filters[$('source').value],[header,...selected().map(line)]);
+// 以无压缩 ZIP 封装标准 OOXML，字符串写为内联文本，不执行公式。
+function zip(files){let parts=[],dir=[],offset=0,size=0,enc=new TextEncoder(),u=(...a)=>new Uint8Array(a.flatMap(n=>[n&255,n>>>8&255])),w=n=>u(n,n>>>16);
+for(let [path,s] of Object.entries(files)){let n=enc.encode(path),b=enc.encode(s),crc=-1;for(let v of b){crc^=v;for(let i=0;i<8;i++)crc=crc>>>1^(crc&1?0xedb88320:0)}
+let base=[u(20,0,0,0,33),w(~crc),w(b.length),w(b.length),u(n.length,0)],h=[w(0x04034b50),...base,n,b],d=[w(0x02014b50),u(20),...base,u(0,0,0),w(0),w(offset),n];parts.push(...h);dir.push(...d);offset+=30+n.length+b.length;size+=46+n.length}
+let count=Object.keys(files).length;return new Blob([...parts,...dir,w(0x06054b50),u(0,0,count,count),w(size),w(offset),u(0)])}
+$('excel').onclick=()=>{let a=selected(),ns='http://schemas.openxmlformats.org/',rel=ns+'officeDocument/2006/relationships',ss=ns+'spreadsheetml/2006/main',mime='application/vnd.openxmlformats-officedocument.spreadsheetml.',f={},links=x=>'<Relationships xmlns="'+ns+'package/2006/relationships">'+x+'</Relationships>',link=(i,t,p)=>'<Relationship Id="rId'+i+'" Type="'+rel+'/'+t+'" Target="'+p+'"/>',name=filters[$('source').value];
+f['_rels/.rels']=links(link(1,'officeDocument','xl/workbook.xml'));
+f['[Content_Types].xml']='<Types xmlns="'+ns+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="'+mime+'sheet.main+xml"/>'+[1,2].map(i=>'<Override PartName="/xl/worksheets/s'+i+'.xml" ContentType="'+mime+'worksheet+xml"/>').join('')+'</Types>';
+f['xl/workbook.xml']='<workbook xmlns="'+ss+'" xmlns:r="'+rel+'"><sheets><sheet name="实验明细" sheetId="1" r:id="rId1"/><sheet name="分组统计" sheetId="2" r:id="rId2"/></sheets></workbook>';
+f['xl/_rels/workbook.xml.rels']=links([1,2].map(i=>link(i,'worksheet','worksheets/s'+i+'.xml')).join(''));
+[[header,...a.map(line)],[[name,a[0].batch,'均值 ± 样本标准差'],summaryHead,...summarize(a)]].forEach((data,i)=>f['xl/worksheets/s'+(i+1)+'.xml']='<worksheet xmlns="'+ss+'"><cols><col min="1" max="24" width="26" customWidth="1"/></cols><sheetData>'+data.map(r=>'<row>'+r.map(v=>typeof v==='number'?'<c><v>'+v+'</v></c>':'<c t="inlineStr"><is><t xml:space="preserve">'+esc(v)+'</t></is></c>').join('')+'</row>').join('')+'</sheetData></worksheet>');download(name+'.xlsx',zip(f),mime+'sheet')};
+
+function simulate(){
+let [l,r,w,t]=[...$('motion').querySelectorAll('input')].map(e=>+e.value),v=(l+r)/2,o=(r-l)/w,n=Math.max(200,Math.ceil(Math.abs(o*t)*30)),box=$('result');
+if(n>30000){box.textContent='累计转角过大，请缩短仿真时间。';return}
+let src='理论仿真（非实测） 左/右 '+l+' / '+r+' m/s · 轮距 '+w+' m · '+t+' s',a=[];
+for(let i=0;i<=n;i++){let s=t*i/n,q=o*s/2,d=v*s*(q?Math.sin(q)/q:1);a.push([src,s,d*Math.cos(q),d*Math.sin(q),2*q])}
+let [,,x,y,theta]=a[n];box.innerHTML='<div class="note">仿真终点 X = '+x.toFixed(5)+' m，Y = '+y.toFixed(5)+' m　位移模长 '+Math.hypot(x,y).toFixed(5)+' m　路程 '+Math.abs(t*v).toFixed(5)+' m　累计转角 '+fmt(theta*180/Math.PI)+'°</div><button id="simcsv">理论位移 CSV</button><div style="max-width:800px"></div>';
+$('simcsv').onclick=()=>csv('理论仿真轨迹',[['来源与输入','时间 s','X m','Y m','航向 rad'],...a]);plot(box.lastElementChild,'中心轨迹 · Y（m）',src,[a.map(r=>r.slice(2,4))],2,'X（m）')}
+$('motion').oninput=()=>$('result').textContent='参数已修改，请重新计算';
+$('motion').onsubmit=e=>{e.preventDefault();simulate()};
+['等速直行','左偏','右偏','原地旋转'].forEach((t,i)=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>{[...$('motion').querySelectorAll('input')].forEach((el,j)=>el.value=[[.1,.1],[.1,.15],[.15,.1],[-.1,.1]][i].concat([.25,5])[j]);simulate()};$('presets').append(b)});simulate();
+
+for(let id of ['photo','movie'])$(id).onchange=e=>{let m=e.target.nextElementSibling;if(m.src)URL.revokeObjectURL(m.src);m.hidden=!e.target.files.length;if(!m.hidden)m.src=URL.createObjectURL(e.target.files[0])};
+$('showBatch').onchange=()=>report(true);
+function page(i){active=i;document.querySelectorAll('section').forEach((s,j)=>{s.hidden=i!==j;$('nav').children[j].className=i===j?'on':''});if(i===3){$('showBatch').replaceChildren(...[...new Set(rows.filter(r=>category(r)!==2).map(r=>r.batch))].map(x=>new Option(x,x)));report(true)}scrollTo(0,0)}
+;['01　实验记录','02　对照分析','03　运动仿真','04　成果展示'].forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>page(i);$('nav').append(b)});render();page(0);
+</script></html>
