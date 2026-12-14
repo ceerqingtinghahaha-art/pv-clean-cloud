@@ -1,6 +1,6 @@
 # 绿电智清 V1.0 · 实验工作台
 
-将 tools/lab 复制到 GreenPV_Cleaner_V1 对应目录。用桌面 Chrome 或 Edge 双击打开 tools/lab/index.html，HTML 内含完整 CSS 和 JavaScript，无网络依赖。保持浏览器配置和文件路径固定。没有找到固件源文件，此扩展只关联手填的运行编号，不连接电机或串口，不自动核验来源。不要把 HTML 放进 ESP32 固件上传分区。
+将 tools/lab 复制到 GreenPV_Cleaner_V1 对应目录。用桌面 Chrome 或 Edge 双击打开 tools/lab/index.html，HTML 内含完整 CSS 和 JavaScript，无网络依赖。保持浏览器配置和文件路径固定。主平台左栏「实验与研究」嵌入同一页面。固件见仓库 firmware 目录，编译时自动嵌入页面。台账仍通过手填运行编号关联，不自动采集或核验来源。
 
 ## 实验流程
 
@@ -21,3 +21,4 @@
 ## 测试范围
 
 已在隔离的 Chrome 浏览器配置中使用临时合成输入检查分组、来源过滤、刷新、备份恢复、文件下载及轨迹。已用 openpyxl 读取导出的两张表。没有现场实验、硬件联调、原始影像或真实成绩。正式交付不含测试记录。
+
