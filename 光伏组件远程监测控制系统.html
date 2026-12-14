@@ -17,7 +17,15 @@
     .toast{position:fixed;right:24px;bottom:24px;z-index:120;background:#12323c;color:#fff;border-radius:11px;padding:12px 16px;box-shadow:var(--shadow);transform:translateY(90px);opacity:0;transition:.25s}.toast.show{transform:none;opacity:1}
     @media(max-width:1100px){.metrics{grid-template-columns:repeat(2,1fr)}.dash-grid,.control-grid{grid-template-columns:1fr}.monitor-grid{grid-template-columns:repeat(2,1fr)}}
     @media(max-width:780px){.sidebar{transform:translateX(-100%);transition:.25s}.sidebar.open{transform:none}.main{margin-left:0}.mobile-menu{display:inline-block}.topbar{padding:0 15px}.page-title p,.device-pill{display:none}.content{padding:16px}.metrics,.monitor-grid,.status-strip{grid-template-columns:1fr}.task-wrap{grid-template-columns:1fr}.solar-map{min-height:230px}.sensors{grid-template-columns:1fr 1fr}.login-box{grid-template-columns:1fr}.login-art{display:none}}
-  </style>
+  
+.sidebar{overflow:auto}.nav{flex-shrink:0}.side-card{flex-shrink:0}
+#mode{font-weight:700;color:#854700;background:#fff0cc;border-radius:8px;padding:7px 10px;font-size:13px}
+#mode.lab,#mode.live{background:#d9f3ef;color:#084e44}
+#labFrame{width:100%;height:calc(100dvh - 106px);border:none}
+#device{padding:22px;line-height:1.8}#device button{margin:6px 4px}#device button:disabled{opacity:.42;cursor:not-allowed}#device input{width:90px;padding:8px}
+#feedback{white-space:pre-wrap;padding:16px;background:#eef6f5;border-radius:10px}
+@media(max-width:780px){.page-title h1{font-size:15px}#mode{font-size:11px;max-width:108px}.top-actions{gap:3px}.topbar{padding:0 6px}}
+</style>
 </head>
 <body>
   <div class="app">
@@ -30,12 +38,32 @@
         <button data-view="logs"><span class="ico">≣</span>运行记录</button>
         <button data-view="alarms"><span class="ico">!</span>报警记录<span class="count" id="alarmCount">2</span></button>
         <button data-view="history"><span class="ico">⌁</span>历史数据</button>
-      </nav>
-      <div class="side-card"><div class="side-row"><span>● 模拟数据模式</span><button class="switch on" id="simSwitch" aria-label="切换模拟模式"></button></div><p id="simText">当前使用试验数据，可完整演示控制闭环。</p></div>
+      
+<div class="nav-label">绿电智清 · 研究工作台</div>
+<button id="research"><span class="ico">▤</span>实验与研究</button>
+<button id="real"><span class="ico">⇄</span>ESP32 设备</button></nav>
+      <div class="side-card"><div class="side-row"><span>平台模拟模式</span><button class="switch on" id="simSwitch" aria-label="切换模拟模式"></button></div><p id="simText">六个监测页面仅演示，不控制硬件。</p></div>
     </aside>
     <main class="main">
-      <header class="topbar"><div style="display:flex;gap:12px;align-items:center"><button class="ghost mobile-menu" id="menuBtn">☰</button><div class="page-title"><h1 id="pageTitle">运行总览</h1><p>光伏组件无水清洁远程监测与控制试验系统</p></div></div><div class="top-actions"><div class="device-pill"><span class="dot" id="onlineDot"></span><span id="onlineText">PV-CLEAN-01 在线</span></div><button class="ghost" id="lockBtn">锁定界面</button></div></header>
+      <header class="topbar"><div style="display:flex;gap:12px;align-items:center"><button class="ghost mobile-menu" id="menuBtn">☰</button><div class="page-title"><h1 id="pageTitle">运行总览</h1><p>光伏组件无水清洁远程监测与控制试验系统</p></div></div><div class="top-actions"><span id="mode">模拟演示 · 非实测</span><div class="device-pill"><span class="dot" id="onlineDot"></span><span id="onlineText">模拟设备 PV-CLEAN-01</span></div><button class="ghost" id="lockBtn">锁定界面</button></div></header>
       <div class="content">
+<section class="view" id="researchView"><iframe title="实验记录、对照分析、运动仿真与成果展示" id="labFrame" src="./tools/lab/index.html"></iframe></section>
+<section class="view card" id="device">
+<h2>ESP32 · 台架点动</h2>
+<p>请连接 GreenPV-Lab，在设备地址 http://192.168.4.1/ 打开本平台。先架空车轮，确认实体断电及常闭辅助触点有效。每次点动最多 500 ms，禁止用于无人值守清扫。</p>
+<p>设备回执只表示固件输出状态。无测速、测距、电流或边缘传感器读数。</p>
+<button id="connect" class="btn primary">读取设备状态</button>
+<button class="btn danger" data-op="stop">停机并锁定</button>
+<pre id="feedback" role="status">未连接 · 输出状态未知</pre>
+<label>PWM 设定（1–128 / 255） <input type="number" id="duty" min="1" max="128" value="55" required></label>
+<div><button class="btn" disabled data-op="reset">复位解锁</button>
+<button class="btn" disabled data-op="forward">双轮正转</button>
+<button class="btn" disabled data-op="reverse">双轮反转</button>
+<button class="btn" disabled data-op="left">仅右轮</button>
+<button class="btn" disabled data-op="right">仅左轮</button>
+<button class="btn" disabled data-op="brush">仅滚刷</button></div>
+<p>切页或失联后请核对实体状态。需要立即切断动力时直接使用实体开关。运行编号可抄入实验记录。</p>
+</section>
         <section class="view active" id="overview">
           <div class="grid metrics">
             <div class="card metric"><div class="metric-icon">●</div><div><label>设备状态</label><strong id="deviceState">在线</strong><small>Wi-Fi · <span id="rssi">-54</span> dBm</small></div></div>
@@ -67,17 +95,87 @@
     const toast=document.getElementById('toast');let toastTimer;function showToast(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2200)}
     document.querySelectorAll('.nav button[data-view]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(btn.dataset.view).classList.add('active');document.getElementById('pageTitle').textContent=titles[btn.dataset.view];document.getElementById('sidebar').classList.remove('open')}));
     document.getElementById('menuBtn').onclick=()=>document.getElementById('sidebar').classList.toggle('open');
-    let simulation=true;document.getElementById('simSwitch').onclick=function(){simulation=!simulation;this.classList.toggle('on',simulation);document.getElementById('simText').textContent=simulation?'当前使用试验数据，可完整演示控制闭环。':'等待 ESP32 设备接入。';document.getElementById('deviceState').textContent=simulation?'在线':'待接入';document.getElementById('onlineText').textContent=simulation?'PV-CLEAN-01 在线':'设备未接入';showToast(simulation?'已启用模拟数据模式':'已切换至真实设备模式')};
-    let running=true;document.querySelectorAll('[data-command]').forEach(btn=>btn.addEventListener('click',()=>{const cmd=btn.dataset.command;if(cmd==='紧急停止'){running=false;document.getElementById('taskState').textContent='安全停止';document.getElementById('runBadge').textContent='已停止';document.getElementById('direction').textContent='停止'}else if(cmd==='启动'||['向前','向后','向左','向右'].includes(cmd)){running=true;document.getElementById('taskState').textContent=cmd==='启动'?'自动清扫':'手动控制';document.getElementById('runBadge').textContent='运行中';document.getElementById('direction').textContent=cmd==='启动'?'向前':cmd}showToast('指令「'+cmd+'」执行成功')}));
-    document.querySelectorAll('.control-switch').forEach(sw=>sw.onclick=function(){this.classList.toggle('on');showToast(this.classList.contains('on')?'功能已开启':'功能已关闭')});
+    let simulation=true;
+    let running=true;document.querySelectorAll('[data-command]').forEach(btn=>btn.addEventListener('click',()=>{const cmd=btn.dataset.command;if(cmd==='紧急停止'){running=false;document.getElementById('taskState').textContent='安全停止';document.getElementById('runBadge').textContent='已停止';document.getElementById('direction').textContent='停止'}else if(cmd==='启动'||['向前','向后','向左','向右'].includes(cmd)){running=true;document.getElementById('taskState').textContent=cmd==='启动'?'自动清扫':'手动控制';document.getElementById('runBadge').textContent='运行中';document.getElementById('direction').textContent=cmd==='启动'?'向前':cmd}showToast('模拟指令「'+cmd+'」 · 未发送至硬件')}));
+    document.querySelectorAll('.control-switch').forEach(sw=>sw.onclick=function(){this.classList.toggle('on');showToast(this.classList.contains('on')?'模拟开启':'模拟关闭')});
     const speed=document.getElementById('speedRange'),brush=document.getElementById('brushRange');speed.oninput=()=>{document.getElementById('speedValue').textContent=(speed.value/100).toFixed(2)+' m/s';document.getElementById('speedText').textContent=(speed.value/100).toFixed(2)+' m/s'};brush.oninput=()=>{document.getElementById('brushValue').textContent=brush.value+' rpm';document.getElementById('brushText').textContent=brush.value+' rpm';document.querySelectorAll('.mirror-brush').forEach(x=>x.textContent=brush.value)};
     document.getElementById('lockBtn').onclick=()=>document.getElementById('login').classList.add('show');document.getElementById('loginForm').onsubmit=e=>{e.preventDefault();document.getElementById('login').classList.remove('show');showToast('登录成功，欢迎回来')};
     const logs=[['14:28:06','A区自动清扫','运行事件','第 2 行清扫开始','成功'],['14:27:58','A区自动清扫','控制指令','启动毛刷，转速 420 rpm','成功'],['14:16:32','A区自动清扫','通信事件','延迟短时超过 500 ms','已恢复'],['14:10:11','A区自动清扫','安全检查','限位与障碍传感器自检','正常'],['14:02:35','A区自动清扫','任务事件','任务参数下发','成功'],['13:58:20','手动调试','登录事件','研究人员登录系统','成功']];document.getElementById('logBody').innerHTML=logs.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
     function updateCount(){const n=document.querySelectorAll('.alarm-row .ack').length;document.getElementById('alarmCount').textContent=n;document.getElementById('alarmCount').style.display=n?'':'none'}document.querySelectorAll('.ack').forEach(b=>b.onclick=function(){this.parentElement.innerHTML='已确认';updateCount();showToast('报警已确认')});document.getElementById('ackAll').onclick=()=>{document.querySelectorAll('.ack').forEach(b=>b.parentElement.innerHTML='已确认');updateCount();showToast('全部报警已确认')};
     document.querySelectorAll('.spark').forEach(s=>{const base=+s.dataset.base;s.innerHTML=Array.from({length:18},()=>'<i style="height:'+(base-12+Math.random()*28)+'%"></i>').join('')});const hist=[55,58,64,68,62,72,78,75,80,86,82,91,88,94,89,96,92,98,94,90,86,91,95,92];document.getElementById('historyChart').innerHTML=hist.map(x=>'<i class="bar" style="height:'+x+'%"></i>').join('');
-    document.querySelectorAll('.exportBtn').forEach(b=>b.onclick=()=>{const blob=new Blob(['时间,任务,指标,数值\\n2026-08-29 14:28,A区自动清扫,毛刷转速,420'],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='光伏清洁试验数据.csv';a.click();URL.revokeObjectURL(a.href);showToast('CSV 数据已导出')});
+
+document.querySelectorAll('.exportBtn').forEach(btn=>btn.onclick=()=>{
+ const logsPage=btn.closest('section').id==='logs';
+ const lines=logsPage?[['时间','任务','类型','内容','结果'],...logs]:[['时间','任务','指标','数值','单位'],['2026-08-29 14:28','A区自动清扫','毛刷转速',420,'rpm']];
+ const csv=lines.map((r,i)=>[i?'模拟演示（非实测）':'来源',...r].join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='模拟演示-'+(logsPage?'日志':'历史示例')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+});
     setInterval(()=>{document.querySelectorAll('.clock').forEach(x=>x.textContent=new Date().toLocaleTimeString('zh-CN',{hour12:false}));if(!simulation)return;const d=38+Math.round(Math.random()*8),v=(11.7+Math.random()*.2).toFixed(1),t=(24.3+Math.random()*.6).toFixed(1),r=-52-Math.round(Math.random()*6);document.getElementById('distance').textContent=d;document.getElementById('voltage').textContent=v;document.getElementById('temp').textContent=t;document.getElementById('rssi').textContent=r;document.querySelectorAll('.mirror-distance').forEach(x=>x.textContent=d);document.querySelectorAll('.mirror-voltage').forEach(x=>x.textContent=v);document.querySelectorAll('.mirror-temp').forEach(x=>x.textContent=t)},3000);
-  </script>
+  
+(()=>{
+ const el=id=>document.getElementById(id),ops=[...document.querySelectorAll('[data-op]')];
+ const here=()=>el('device').classList.contains('active');
+ let generation=0,timer,state=null;
+ function draw(s,message){
+   state=s;
+   el('mode').textContent=s?'设备回执 · 非测速':'设备未连接';
+   el('feedback').textContent=message+(s?'\n'+(s.locked?'已锁定':'已解锁')+' · 辅助触点'+(s.aux?'闭合':'断开')+' · '+(s.moving?'输出中':'输出关闭')+' · '+s.reason+'\n最近运行编号 '+(s.run.endsWith('-0')?'无':s.run)+' · 固件计时 '+s.elapsedMs+' ms':'');
+   for(const b of ops)if(b.dataset.op!=='stop')b.disabled=!s||!s.aux||s.moving||(b.dataset.op==='reset'?!s.locked:s.locked);
+ }
+ async function request(op=''){
+   if(!here())return;
+   if(location.origin!=='http://192.168.4.1'){draw(null,'未连接 · 请通过设备热点地址访问，未发送命令');return}
+   if(op&&op!=='stop'&&!state)return;
+   const ticket=++generation;
+   clearTimeout(timer);
+   const nonce=state?.nonce;
+   if(op)draw(null,'等待回执 · 输出状态未知');
+   const abort=new AbortController(),limit=setTimeout(()=>abort.abort(),900);
+   try{
+     const opts={cache:'no-store',signal:abort.signal,redirect:'error'};
+     if(op)Object.assign(opts,{method:'POST',headers:{'X-GreenPV':nonce||''},body:new URLSearchParams({op,pwm:el('duty').value})});
+     const res=await fetch(op?'/api/command':'/api/status',opts);
+     const s=await res.json();
+     if(!res.ok||s.protocol!=='greenpv/1'||s.ok!==true||!['locked','moving','aux'].every(k=>typeof s[k]==='boolean')||!Number.isInteger(s.elapsedMs)||!/^([a-f0-9]{8})-[0-9]+$/.test(s.run)||typeof s.reason!=='string'||(!op&&!/^[0-9a-f]{24}$/.test(s.nonce)))throw Error();
+     if(ticket!==generation)return;
+     draw(s,op?'固件已回执 · 未验证机械动作':'设备状态回执 · '+new Date().toLocaleTimeString());
+     if(op)ops.forEach(b=>b.disabled=b.dataset.op!=='stop');
+     timer=setTimeout(()=>request(),op?250:700);
+   }catch{if(ticket===generation)draw(null,'未连接、请求被拒或回执异常 · 输出未知，请检查实体开关并重新读取')}
+   finally{clearTimeout(limit)}
+ }
+ el('connect').onclick=()=>request();
+ for(const b of ops)b.onclick=()=>{if(['stop','reset'].includes(b.dataset.op)||el('duty').reportValidity())request(b.dataset.op)};
+ function leave(){
+   if(state&&!state.locked&&location.origin==='http://192.168.4.1')navigator.sendBeacon('/api/command',new URLSearchParams({op:'stop'}));
+   clearTimeout(timer);generation++;draw(null,'未连接 · 输出状态未知');
+ }
+ function mode(kind){
+   leave();simulation=kind==='demo';
+   el('mode').className=kind;
+   el('mode').textContent=simulation?'模拟演示 · 非实测':kind==='lab'?'研究工作台':'设备未连接';
+   document.querySelector('.device-pill').hidden=!simulation;
+   el('simSwitch').classList.toggle('on',simulation);
+   el('sidebar').classList.remove('open');
+   clearTimeout(toastTimer);toast.classList.remove('show');
+ }
+ for(const b of document.querySelectorAll('[data-view]'))b.addEventListener('click',()=>mode('demo'));
+ function openLab(isLab){
+   mode(isLab?'lab':'live');
+   document.querySelectorAll('.nav button,.view').forEach(x=>x.classList.remove('active'));
+   el(isLab?'research':'real').classList.add('active');
+   el(isLab?'researchView':'device').classList.add('active');
+   el('pageTitle').textContent=isLab?'实验与研究':'设备连接';
+ }
+ el('research').onclick=()=>openLab(true);
+ el('real').onclick=()=>openLab(false);
+ el('simSwitch').onclick=()=>simulation?openLab(false):document.querySelector('[data-view]').click();
+ el('lockBtn').addEventListener('click',()=>{if(here())leave()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&here())leave()});
+ window.addEventListener('pagehide',leave);
+ if(location.origin==='http://192.168.4.1')openLab(false);
+})();
+</script>
 </body>
 </html>
 

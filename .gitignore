@@ -2,3 +2,5 @@ photovoltaic-monitor-site/
 .DS_Store
 Thumbs.db
 
+firmware/.pio/
+__pycache__/

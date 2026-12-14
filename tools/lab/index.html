@@ -9,7 +9,7 @@
 <form id="entry"><div class="grid" id="fields"></div>
 <label>条件与证据出处（仪器、称量记录、原始文件名或仿真方法）<textarea name="memo" required maxlength="1000"></textarea></label>
 <div class="row"><button class="primary" id="save">保存记录</button><button type="button" id="cancel">清空表单</button><b id="status"></b></div></form></article>
-<article><h3>实验台账</h3><p>仅保存在本浏览器当前地址。移动文件或清理浏览器前，请备份 JSON 和原始证据。</p>
+<article><h3>实验台账</h3><p>记录仅保存在当前浏览器和站点。切换电脑、云端、离线文件或 ESP32 热点前，请用 JSON 迁移。移动文件或清理浏览器前，请备份 JSON 和原始证据。</p>
 <div class="row"><button id="backup">备份全部 JSON</button><label class="btn">合并 JSON 备份<input hidden type="file" id="restore" accept=".json"></label></div>
 <div id="ledger"></div></article></section>
 <section hidden><article><h2>统计与图表</h2><div class="row"><select id="source"></select><select id="batch"></select><button id="csv">导出 CSV</button><button id="excel">导出 Excel</button></div>
@@ -31,7 +31,7 @@
 const $=id=>document.getElementById(id), groups=['固定刷头高度','可调刷头高度'],sources=['人工实测录入','真实传感器测量','理论计算或仿真（非实测）'],key='GreenPV_Cleaner_V1.lab.1',fmt=x=>Number.isFinite(x)?x.toFixed(2):'—', esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 let rows=[],group=0,editing='',active=0;
 try{rows=JSON.parse(localStorage.getItem(key)||'[]')}catch{alert('本地存储不可用，请检查浏览器权限')}
-const spec=[['batch','批次 / 条件编号'],['id','实验编号（唯一）'],['day','测试日期','date'],['run','固件运行编号（选填）','text',1],['height','刷头高度 mm','number'],['rpm','目标转速 rpm（选填）','number',1],['pwm','滚刷 PWM 0–255（选填）','number',1],['time','实际或模拟时长 s','number'],['dist','行走距离 m','number'],['before','清洁前污染物 g','number'],['after','清洁后污染物 g','number']];
+const spec=[['batch','批次 / 条件编号'],['id','原始记录编号 / 实验编号（唯一）'],['day','测试日期','date'],['run','固件运行编号（选填）','text',1],['height','刷头高度 mm','number'],['rpm','目标转速 rpm（选填）','number',1],['pwm','滚刷 PWM 0–255（选填）','number',1],['time','运行时间 s','number'],['dist','行走距离 m','number'],['before','清洁前污染物 g','number'],['after','清洁后污染物 g','number']];
 const metrics=['height','rpm','pwm','time','dist','before','after'],origins=['time','dist','before','after'],form=$('entry');
 const options=a=>a.map((x,i)=>'<option value="'+i+'">'+esc(x)+'</option>').join('');
 $('fields').innerHTML=spec.map(([k,t,type='text',opt])=>'<label>'+t+'<input name="'+k+'" type="'+type+'" '+(opt?'':'required')+' maxlength="100" '+(type==='number'?'min="0" step="any"':'')+'>'+(origins.includes(k)?'<select required name="'+k+'Src"><option value="">请选择来源</option>'+options(sources)+'</select>':'')+'</label>').join('');
@@ -57,7 +57,7 @@ let a=rows.filter(x=>x.id!==editing);validate(r,a);commit([...a,r]);reset();$('s
 function download(name,data,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 $('backup').onclick=()=>download('GreenPV.json',JSON.stringify(rows,null,2),'application/json');
 $('restore').onchange=async e=>{try{let a=[...rows];for(let r of JSON.parse(await e.target.files[0].text())){validate(r,a);a.push(r)}commit(a)}catch(err){alert('未合并：'+err.message)}finally{e.target.value=''}};
-const header=['组别','记录类型',...spec.map(s=>s[1]),...origins.map(k=>spec.find(s=>s[0]===k)[1]+'来源'),'条件与证据','清洁率 %（计算）','平均速度 m/s（计算）'];
+const header=['组别','记录类型',...spec.map(s=>s[1]),...origins.map(k=>spec.find(s=>s[0]===k)[1]+'来源'),'实验条件与原始证据','清洁率 %（计算）','平均速度 m/s（计算）'];
 function line(r){return [groups[r.group],kinds[category(r)],...spec.map(s=>r[s[0]]),...origins.map(k=>sources[r[k+'Src']]),r.memo,calc(r).rate,calc(r).speed]}
 function table(h,a,edit=false){return '<table><tr>'+(edit?'<th>操作</th>':'')+h.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr>'+a.map((r,i)=>'<tr>'+(edit?'<td><button data-edit="'+i+'">编辑</button> <button data-del="'+i+'">删除</button></td>':'')+r.map(x=>'<td>'+esc(typeof x==='number'&&!Number.isInteger(x)?String(+x.toPrecision(7)):x)+'</td>').join('')+'</tr>').join('')+'</table>'}
 $('ledger').onclick=e=>{let {edit,del}=e.target.dataset;if(edit!=null){let r=rows[edit];editing=r.id;choose(r.group);for(let k of ['memo',...spec.map(s=>s[0]),...origins.map(k=>k+'Src')])form.elements.namedItem(k).value=r[k];scrollTo(0,0)}if(del!=null&&confirm('确认删除 '+rows[del].id+'？')){commit(rows.filter((_,i)=>i!=del));reset()}};
@@ -92,10 +92,10 @@ function report(show=false){
 let a=show?rows.filter(r=>category(r)!==2&&r.batch===$('showBatch').value).map(calc):selected(),box=$(show?'findings':'analysis');
 if(!show)$('csv').disabled=$('excel').disabled=!a.length;
 if(!a.length){box.innerHTML='<article>没有符合条件的记录，暂不生成图表和结论。</article>';return}
-let b=groups.map((_,i)=>a.filter(r=>r.group===i)),info=(show?filters[0]:filters[$('source').value])+' · 批次 '+a[0].batch+' · A/B 次数 '+b.map(x=>x.length).join('/')+' · 计算值';
+let b=groups.map((_,i)=>a.filter(r=>r.group===i)),info=(show?filters[0]:filters[$('source').value])+' · '+[...new Set(a.map(r=>kinds[category(r)]))].join('、')+' · 批次 '+a[0].batch+' · A/B 次数 '+b.map(x=>x.length).join('/')+' · 计算值';
 let d=stat(b[1].map(r=>r.rate))[0]-stat(b[0].map(r=>r.rate))[0];
 let conclusion=b.some(x=>x.length<3)?'至少一组不足 3 次，仅展示描述统计。':'可调组减固定组的平均清洁率差为 '+fmt(d)+' 个百分点。仅描述本批次，不能由此推断因果或显著性。';
-box.innerHTML='<article><b>'+esc(info)+'</b><div class="note '+(!show&&$('source').value==='4'?'warn':'')+'">'+conclusion+'</div>'+table(summaryHead,summarize(a))+'<p>均值 ± 样本标准差。请核对组间工况。参数曲线按同组相同高度取均值，单点不作趋势推断。</p><div class="pair"></div></article>';
+box.innerHTML='<article><b>'+esc(info)+'</b><div class="note '+(!show&&$('source').value==='4'?'warn':'')+'">'+conclusion+'</div>'+table(summaryHead,summarize(a))+'<details><summary>实验参数与原始记录表（当前筛选）</summary>'+table(header,a.map(line))+'</details><p>均值 ± 样本标准差。请核对组间工况。参数曲线按同组相同高度取均值，单点不作趋势推断。</p><div class="pair"></div></article>';
 let host=box.querySelector('.pair');for(let k of ['rate','time'])plot(host,k==='rate'?'平均清洁率（%）':'平均运行时间（s）',info,b.map(x=>x.length?[[0,stat(x.map(r=>r[k]))[0]]]:[]),0);
 plot(host,'刷头高度与清洁率（%）',info,b.map(x=>[...new Set(x.map(r=>r.height))].sort((a,b)=>a-b).map(h=>[h,stat(x.filter(r=>r.height===h).map(r=>r.rate))[0]])),1,'刷头高度（mm）')}
 function csv(name,a){download(name+'.csv','\ufeff'+a.map(r=>r.map(x=>'"'+String(typeof x==='string'&&/^\s*[=+@-]/.test(x)?"'"+x:x).replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8')}
@@ -126,5 +126,5 @@ $('motion').onsubmit=e=>{e.preventDefault();simulate()};
 for(let id of ['photo','movie'])$(id).onchange=e=>{let m=e.target.nextElementSibling;if(m.src)URL.revokeObjectURL(m.src);m.hidden=!e.target.files.length;if(!m.hidden)m.src=URL.createObjectURL(e.target.files[0])};
 $('showBatch').onchange=()=>report(true);
 function page(i){active=i;document.querySelectorAll('section').forEach((s,j)=>{s.hidden=i!==j;$('nav').children[j].className=i===j?'on':''});if(i===3){$('showBatch').replaceChildren(...[...new Set(rows.filter(r=>category(r)!==2).map(r=>r.batch))].map(x=>new Option(x,x)));report(true)}scrollTo(0,0)}
-;['01　实验记录','02　对照分析','03　运动仿真','04　成果展示'].forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>page(i);$('nav').append(b)});render();page(0);
+;['01　实验记录','02　对照分析','03　运动仿真','04　成果展示'].forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>page(i);$('nav').append(b)});render();page(0);if(window!==window.top)document.querySelector('header').hidden=true;
 </script></html>
